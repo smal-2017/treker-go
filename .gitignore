@@ -1,0 +1,13 @@
+# Сборка
+/treker.exe
+*.exe
+*.test
+*.out
+*.tmp
+
+# Редакторы и ОС
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+Desktop.ini

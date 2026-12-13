@@ -15,8 +15,20 @@
 
 ```
 go test ./...
-go build -o treker.exe ./cmd/treker
-treker.exe "..\2.coordinates.xlsx" "..\3.coordinates.xlsx"
+go build -ldflags "-H windowsgui" -o treker.exe ./cmd/treker
+treker.exe "..\2. coordinates.xlsx" "..\3. coordinates.xlsx"
 ```
 
-Флаги: `-o out.xlsx` и `-csv out.csv` записывают первый трек.
+Книги из командной строки открываются сразу. Готовый `treker.exe` в репозиторий не кладётся.
+
+## Коммиты
+
+После каждого изменения кода коммит обязателен, но только если тесты прошли:
+
+```
+go test ./...
+git add -A
+git commit -m "что изменено"
+```
+
+Если `go test ./...` завершился с ошибкой, коммит не делается: сначала исправление, затем повторный запуск тестов. В коммит не входят `treker.exe` и прочие результаты сборки.
