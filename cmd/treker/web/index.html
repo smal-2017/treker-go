@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https: http:">
+  <title>treker</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="toolbar">
+    <button id="open" type="button" title="Открыть файл XLSX и заменить текущие треки">Открыть</button>
+    <button id="add" type="button" title="Добавить трек из XLSX к уже открытым">Добавить</button>
+    <button id="save" type="button" title="Сохранить выбранный трек в XLSX или CSV">Сохранить</button>
+    <button id="del" type="button" title="Удалить выбранный справа трек">Удалить</button>
+    <button id="clear" type="button" title="Убрать все треки с карты">Очистить</button>
+    <button id="style" type="button" title="Цвет, толщина, прозрачность и размер подписей выбранного трека">Настроить трек</button>
+    <button id="coord" type="button" title="Координаты под курсором. Двойной щелчок ставит табличку">Координата</button>
+    <button id="measure" type="button" title="Двойной щелчок — первая точка, ещё один — вторая. Линия и расстояние">Измерение</button>
+    <button id="fit" type="button" title="Вписать все видимые точки в окно">Вписать</button>
+    <button id="profile" type="button" title="Разрез рельефа и линии выбранного справа трека">Разрез</button>
+    <button id="help" type="button" title="Открыть справку">?</button>
+    <fieldset class="settings-box">
+      <button id="settings" type="button" title="Подложка и автономная карта" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6zm9.1 3.1-2.1-.4a7.3 7.3 0 0 0-.8-1.9l1.2-1.8a.8.8 0 0 0-.1-1l-1.6-1.6a.8.8 0 0 0-1 .0l-1.8 1.2a7.3 7.3 0 0 0-1.9-.8L12.6 2.9a.8.8 0 0 0-.8-.7h-2.2a.8.8 0 0 0-.8.7l-.4 2.1a7.3 7.3 0 0 0-1.9.8L4.7 4.6a.8.8 0 0 0-1 .1L2.1 6.3a.8.8 0 0 0 0 1l1.2 1.8a7.3 7.3 0 0 0-.8 1.9l-2.1.4a.8.8 0 0 0-.7.8v2.2c0 .4.3.7.7.8l2.1.4c.2.7.4 1.3.8 1.9L2.1 19.3a.8.8 0 0 0 .1 1l1.6 1.6c.3.3.7.3 1 .1l1.8-1.2c.6.3 1.2.6 1.9.8l.4 2.1c.1.4.4.7.8.7h2.2c.4 0 .7-.3.8-.7l.4-2.1c.7-.2 1.3-.4 1.9-.8l1.8 1.2c.3.2.7.2 1-.1l1.6-1.6c.3-.3.3-.7.1-1l-1.2-1.8c.3-.6.6-1.2.8-1.9l2.1-.4c.4-.1.7-.4.7-.8v-2.2a.8.8 0 0 0-.7-.8z"/>
+        </svg>
+      </button>
+    </fieldset>
+  </header>
+  <div id="main">
+    <div id="map"></div>
+    <aside id="side">
+      <h1>Открытые треки</h1>
+      <ul id="list"></ul>
+      <p id="empty" class="empty">Файл ещё не открыт. Правый щелчок по пустому месту — «Вставить координаты».</p>
+    </aside>
+  </div>
+  <footer id="status">Откройте файл XLSX</footer>
+
+  <div id="menu" hidden></div>
+  <div id="styledlg" class="modal" hidden>
+    <form id="styleform" class="dialog">
+      <h2 id="styletitle">Настройка трека</h2>
+      <label>Цвет линии <input id="lineColor" name="lineColor" type="color"></label>
+      <label>Толщина линии, px <input id="lineWidth" name="lineWidth" type="number" min="1" max="20" step="0.5"></label>
+      <label>Цвет кружков <input id="pointColor" name="pointColor" type="color"></label>
+      <label>Радиус кружков, px <input id="pointRadius" name="pointRadius" type="number" min="2" max="30" step="0.5"></label>
+      <label>Прозрачность линии <input id="lineOpacity" name="lineOpacity" type="number" min="0.05" max="1" step="0.05"></label>
+      <label>Прозрачность кружков <input id="pointOpacity" name="pointOpacity" type="number" min="0.05" max="1" step="0.05"></label>
+      <label>Размер текста, px <input id="fontSize" name="fontSize" type="number" min="8" max="36" step="1"></label>
+      <label>Показывать соединительную линию <input id="showLine" name="showLine" type="checkbox" checked></label>
+      <div class="dlg-row">
+        <button type="submit">Применить</button>
+        <button id="stylecancel" type="button">Отмена</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="settingsdlg" class="modal" hidden>
+    <form id="settingsform" class="dialog">
+      <h2>Настройки</h2>
+      <label>Онлайн-карта
+        <select id="basemap"></select>
+      </label>
+      <label>Автономная карта
+        <button id="offlinepick" type="button">Обзор…</button>
+      </label>
+      <p id="offlinepath" class="path">Папка не выбрана</p>
+      <label>Схема автономной карты
+        <select id="offlinescheme2">
+          <option value="zxy">{z}/{x}/{y}</option>
+          <option value="zyx">{z}/{y}/{x}</option>
+        </select>
+      </label>
+      <label>Онлайн-рельеф
+        <select id="onlinerelief">
+          <option value="">Не использовать</option>
+          <option value="opentopo">SRTM 30 м (OpenTopo)</option>
+          <option value="esri">Mapzen / Esri</option>
+        </select>
+      </label>
+      <label>Автономная карта рельефа
+        <button id="dem" type="button" title="Каталог N55E037.DAT или Copernicus_DSM_COG_*_DEM.tif">Обзор…</button>
+      </label>
+      <p id="dempath" class="path">Папка не выбрана</p>
+      <p class="hint">Рельеф не подменяет карту на экране. Он используется только при построении разреза. Если указана папка высот, онлайн-рельеф не запрашивается.</p>
+      <div class="dlg-row">
+        <button id="settingsapply" type="button">Применить</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

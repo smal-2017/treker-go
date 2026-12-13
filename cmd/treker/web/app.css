@@ -1,0 +1,309 @@
+:root {
+  color-scheme: dark;
+  --bg: #1b1d21;
+  --panel: #24272d;
+  --line: #343841;
+  --text: #e7e9ee;
+  --muted: #9aa1ad;
+  --accent: #3d8bfd;
+  --danger: #ff6b64;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 "Segoe UI", sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+
+button, select, input[type="number"] {
+  font: inherit;
+  color: var(--text);
+  background: #31353d;
+  border: 1px solid #4a5160;
+  border-radius: 4px;
+  padding: 5px 9px;
+}
+
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+button.active {
+  background: #1d4f93;
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.settings-box {
+  margin-left: auto;
+  margin-right: 0;
+  border: 1px solid #4a5160;
+  border-radius: 6px;
+  padding: 2px;
+}
+#settings {
+  display: flex;
+  padding: 4px 7px;
+}
+
+#basemap { min-width: 210px; }
+
+#main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+#map { flex: 1; min-width: 0; background: #0e1116; }
+
+#side {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+#offlineinfo.ok { color: #9dcc7a; }
+#offlineinfo.bad { color: var(--danger); }
+.path {
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  word-break: break-all;
+  color: var(--muted);
+}
+.hint { margin: 0; color: var(--muted); font-size: 12px; }
+
+#side h1 {
+  margin: 0;
+  padding: 12px 14px 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  overflow: auto;
+  user-select: none;
+}
+#list li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+}
+
+#list li:hover { background: #2c313a; }
+#list li.selected {
+  background: #1d4f93;
+  outline: 2px solid #8cbcff;
+  box-shadow: inset 4px 0 0 #ffe14a;
+}
+#list li.selected .name { color: #fff; }
+#list li.selected .meta { color: #d6e6ff; }
+#list li.drop-before { box-shadow: inset 0 2px 0 #3d8bfd; }
+#list li.drop-after { box-shadow: inset 0 -2px 0 #3d8bfd; }
+#list li.dragging { opacity: 0.45; }
+#list .swatch { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; }
+#list .name { font-weight: 600; overflow-wrap: anywhere; }
+#list .meta { grid-column: 2; color: var(--muted); font-size: 12px; }
+#list input { margin-top: 2px; }
+
+.empty {
+  margin: 0;
+  padding: 0 14px 14px;
+  color: var(--muted);
+}
+
+#status {
+  padding: 6px 12px;
+  border-top: 1px solid var(--line);
+  background: #15171b;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#status.err { color: var(--danger); }
+
+.leaflet-container { background: #0e1116; font: inherit; }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--panel); color: var(--text); border-bottom-color: var(--line); }
+.leaflet-control-attribution { display: none !important; }
+.leaflet-tooltip { font: 12px "Segoe UI", sans-serif; }
+
+#labels, #leaders, #zoombox, #readout {
+  position: absolute;
+  z-index: 650;
+}
+
+#labels, #leaders {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#leaders { z-index: 620; }
+
+.tag {
+  position: absolute;
+  pointer-events: auto;
+  background: #ffffff;
+  color: #1b1d21;
+  border: 1px solid #222;
+  border-radius: 3px;
+  padding: 1px 5px;
+  white-space: pre;
+  cursor: grab;
+  line-height: 1.25;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.tag:active { cursor: grabbing; }
+
+#readout {
+  pointer-events: none;
+  background: rgba(20, 22, 26, 0.88);
+  color: #fff;
+  border: 1px solid #4a5160;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 12px;
+  z-index: 700;
+}
+
+#zoombox {
+  position: absolute;
+  border: 1px dashed #3d8bfd;
+  background: rgba(61, 139, 253, 0.18);
+  pointer-events: none;
+  z-index: 1000;
+}
+#selects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+}
+#selects div {
+  position: absolute;
+  border: 1px dashed #111;
+  outline: 1px solid #ffe14a;
+  background: rgba(255, 225, 74, 0.28);
+}
+
+#menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 220px;
+  background: #2a2e36;
+  border: 1px solid #4a5160;
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+#menu button:hover { background: #3a4558; }
+#menu hr { border: 0; border-top: 1px solid #3c4250; margin: 4px 0; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(8, 10, 14, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal[hidden] { display: none; }
+
+.dialog {
+  width: min(520px, 94vw);
+  background-color: #2a2e36;
+  opacity: 1;
+  color: #e7e9ee;
+  border: 1px solid #6a7384;
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 16px 40px #000;
+}
+
+.dialog h2 { margin: 0 0 4px; font-size: 16px; }
+
+.dialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dialog input[type="number"] { width: 90px; }
+.dialog input[type="color"] { width: 64px; height: 28px; padding: 0; background: #2a2e36; border: 0; }
+.dialog select { max-width: 260px; }
+.profile-dialog { width: min(960px, 94vw); background: #f7f4ee; color: #222; }
+#profilecanvas { width: 100%; height: 420px; background: #fff; border: 1px solid #c8c2b8; }
+
+.dlg-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+.measure-handle {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  background: #ffcc00;
+  border: 1px solid #222;
+  border-radius: 2px;
+}
+
+.measure-label {
+  background: #111;
+  color: #ffe14a;
+  border: 1px solid #ffe14a;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font: 12px "Segoe UI", sans-serif;
+  white-space: nowrap;
+  width: max-content;
+}
