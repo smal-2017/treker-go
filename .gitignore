@@ -10,6 +10,9 @@
 *.xls
 *.csv
 
+# Служебные инструкции для агентов
+/agent_instructions.md
+
 # Редакторы и ОС
 .idea/
 .vscode/
